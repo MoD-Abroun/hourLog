@@ -105,7 +105,7 @@ button{cursor:pointer}
 </div>
 
 <script>
-var CATS=[["کار / پروژه","#4f46e5"],["درس و مطالعه","#0ea5e9"],["ورزش","#16a34a"],["خواب","#7c3aed"],["غذا و استراحت","#f59e0b"],["رفت‌وآمد","#64748b"],["سرگرمی","#ec4899"],["سایر","#14b8a6"]];
+var CATS=[["کار / پروژه","#4f46e5"],["درس و مطالعه","#0ea5e9"],["ورزش","#16a34a"],["خواب","#7c3aed"],["غذا و استراحت","#f59e0b"],["رفت‌وآمد","#64748b"],["سرگرمی","#ec4899"],["سایر","#14b8a6"],["کلاس","#ef4444"]];
 var KEY="hourlog:v1",CK="hourlog:cfg",PK="hourlog:pend";
 function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -149,7 +149,7 @@ function toMin(v){var p=v.split(":");return +p[0]*60+ +p[1]}
 function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function nowStr(){var d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
 
-CATS.forEach(function(c,i){var o=document.createElement("option");o.value=i;o.textContent=c[0];$("cat").appendChild(o)});
+[0,8,1,2,3,4,5,6,7].forEach(function(i){var o=document.createElement("option");o.value=i;o.textContent=CATS[i][0];$("cat").appendChild(o)});
 $("date").value=today();
 
 function render(){
