@@ -20,7 +20,7 @@ label{font-size:.8rem;color:var(--mut);display:block}
 input,select,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 10px}
 input[type=text]{width:100%}
 .f{flex:1;min-width:110px}
-.tp{display:flex;gap:4px;direction:ltr}.tp select{flex:1;min-width:0;padding:8px 4px}
+.tp{display:flex;gap:4px;direction:ltr}.tp select{flex:1;min-width:0;padding:8px 4px}.tp button{flex:none}
 button{cursor:pointer}
 .pri{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}
 .sm{padding:4px 8px;font-size:.8rem}
@@ -58,12 +58,12 @@ button{cursor:pointer}
       <div class="f" style="flex:3;min-width:180px"><label>چه کاری کردی؟</label><input type="text" id="title" placeholder="مثلاً: مطالعه ساختمان داده"></div>
       <div class="f"><label>دسته</label><select id="cat" style="width:100%"></select></div>
     </div>
-    <div class="row" style="margin-top:10px">
-      <div class="f" style="min-width:200px"><label>از ساعت</label><div class="tp"><select id="sH"></select><select id="sM"></select><select id="sP"><option>AM</option><option>PM</option></select></div></div>
-      <div class="f" style="min-width:200px"><label>تا ساعت</label><div class="tp"><select id="eH"></select><select id="eM"></select><select id="eP"><option>AM</option><option>PM</option></select></div></div>
-      <button class="sm" id="nowS" type="button">الان (شروع)</button>
-      <button class="sm" id="nowE" type="button">الان (پایان)</button>
-      <button class="pri" id="add" type="button">ثبت</button>
+    <div style="margin-top:10px">
+      <label>از ساعت</label>
+      <div class="tp"><select id="sH"></select><select id="sM"></select><select id="sP"><option>AM</option><option>PM</option></select><button class="sm" id="nowS" type="button">الان</button></div>
+      <label style="margin-top:10px">تا ساعت</label>
+      <div class="tp"><select id="eH"></select><select id="eM"></select><select id="eP"><option>AM</option><option>PM</option></select><button class="sm" id="nowE" type="button">الان</button></div>
+      <button class="pri" id="add" type="button" style="width:100%;margin-top:12px">ثبت</button>
     </div>
     <div class="err" id="err"></div>
   </div>
@@ -72,7 +72,7 @@ button{cursor:pointer}
     <div class="stats">
       <div class="stat"><b id="sDone">۰</b><span>زمان ثبت‌شده</span></div>
       <div class="stat"><b id="sIdle">۲۴ ساعت</b><span>زمان بیکاری / ثبت‌نشده</span></div>
-      <div class="stat"><b id="sPct">۰٪</b><span>بهره‌وری از ۲۴ ساعت</span></div>
+      <div class="stat"><b id="sPct">۰٪</b><span>بهره‌وری</span></div>
     </div>
     <div class="bar" id="bar"></div>
     <div class="ticks"><span>۰۰</span><span>۰۶</span><span>۱۲</span><span>۱۸</span><span>۲۴</span></div>
@@ -158,6 +158,7 @@ function nowStr(){var d=new Date();return String(d.getHours()).padStart(2,"0")+"
 [0,8,1,2,3,4,5,6,7].forEach(function(i){var o=document.createElement("option");o.value=i;o.textContent=CATS[i][0];$("cat").appendChild(o)});
 $("date").value=today();
 
+function uni(a){a=a.slice().sort(function(x,y){return x.s-y.s});var t=0,cs=-1,ls=-1;a.forEach(function(x){if(cs<0){cs=x.s;ls=x.e}else if(x.s<=ls){ls=Math.max(ls,x.e)}else{t+=ls-cs;cs=x.s;ls=x.e}});if(cs>=0)t+=ls-cs;return t}
 function render(){
   var d=$("date").value;
   try{$("fa").textContent=new Date(d+"T12:00:00").toLocaleDateString("fa-IR-u-ca-persian",{weekday:"long",year:"numeric",month:"long",day:"numeric"})}catch(e){}
@@ -173,7 +174,8 @@ function render(){
   var idle=1440-cov;
   $("sDone").textContent=dur(cov);
   $("sIdle").textContent=dur(idle);
-  $("sPct").textContent=fa(Math.round(cov/14.4))+"٪";
+  var sl=uni(items.filter(function(x){return x.c===3})),aw=1440-sl,al=uni(items.filter(function(x){return x.c!==3}));
+  $("sPct").textContent=fa(aw>0?Math.round(al/aw*100):0)+"٪";
   // bar
   $("bar").innerHTML=items.map(function(x){
     return '<div class="seg" title="'+esc(x.t)+'" style="left:'+(x.s/14.4)+'%;width:'+((x.e-x.s)/14.4)+'%;background:'+CATS[x.c][1]+'"></div>';
