@@ -20,6 +20,7 @@ label{font-size:.8rem;color:var(--mut);display:block}
 input,select,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 10px}
 input[type=text]{width:100%}
 .f{flex:1;min-width:110px}
+.tp{display:flex;gap:4px;direction:ltr}.tp select{flex:1;min-width:0;padding:8px 4px}
 button{cursor:pointer}
 .pri{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}
 .sm{padding:4px 8px;font-size:.8rem}
@@ -58,8 +59,8 @@ button{cursor:pointer}
       <div class="f"><label>دسته</label><select id="cat" style="width:100%"></select></div>
     </div>
     <div class="row" style="margin-top:10px">
-      <div class="f"><label>از ساعت</label><input type="time" id="start" style="width:100%"></div>
-      <div class="f"><label>تا ساعت</label><input type="time" id="end" style="width:100%"></div>
+      <div class="f" style="min-width:200px"><label>از ساعت</label><div class="tp"><select id="sH"></select><select id="sM"></select><select id="sP"><option>AM</option><option>PM</option></select></div></div>
+      <div class="f" style="min-width:200px"><label>تا ساعت</label><div class="tp"><select id="eH"></select><select id="eM"></select><select id="eP"><option>AM</option><option>PM</option></select></div></div>
       <button class="sm" id="nowS" type="button">الان (شروع)</button>
       <button class="sm" id="nowE" type="button">الان (پایان)</button>
       <button class="pri" id="add" type="button">ثبت</button>
@@ -145,7 +146,11 @@ var $=function(i){return document.getElementById(i)};
 var nf=new Intl.NumberFormat("fa-IR");
 function fa(n){return nf.format(n)}
 function dur(m){var h=Math.floor(m/60),r=m%60;if(!h)return fa(r)+" دقیقه";if(!r)return fa(h)+" ساعت";return fa(h)+" ساعت و "+fa(r)+" دقیقه"}
-function hm(m){var h=Math.floor(m/60),r=m%60;return fa(String(h).padStart(2,"0"))+":"+fa(String(r).padStart(2,"0"))}
+function hm(m){var h=Math.floor(m/60)%24,r=m%60;return '<bdi dir="ltr">'+fa(String(h%12||12))+":"+fa(String(r).padStart(2,"0"))+" "+(h>=12?"PM":"AM")+'</bdi>'}
+function fillT(){["s","e"].forEach(function(k){var h='<option value="">ساعت</option>',m="";for(var i=1;i<=12;i++)h+='<option value="'+i+'">'+i+'</option>';for(var j=0;j<60;j+=5)m+='<option value="'+j+'">'+String(j).padStart(2,"0")+'</option>';$(k+"H").innerHTML=h;$(k+"M").innerHTML=m})}
+function getT(k){var h=$(k+"H").value;if(h==="")return null;return (+h%12+($(k+"P").value==="PM"?12:0))*60+ +$(k+"M").value}
+function setT(k,m){if(m==null){$(k+"H").value="";$(k+"M").value="0";$(k+"P").value="AM";return}m=Math.round(m/5)*5;m%=1440;var h=Math.floor(m/60);$(k+"P").value=h>=12?"PM":"AM";$(k+"H").value=String(h%12||12);$(k+"M").value=String(m%60)}
+function nowMin(){var d=new Date();return d.getHours()*60+d.getMinutes()}
 function toMin(v){var p=v.split(":");return +p[0]*60+ +p[1]}
 function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function nowStr(){var d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
@@ -189,19 +194,19 @@ function render(){
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 
 $("add").onclick=function(){
-  var t=$("title").value.trim(),s=$("start").value,e=$("end").value,d=$("date").value;
-  if(!t||!s||!e){$("err").textContent="عنوان، ساعت شروع و پایان را وارد کن.";return}
-  var sm=toMin(s),em=toMin(e);
+  var t=$("title").value.trim(),sm=getT("s"),em=getT("e"),d=$("date").value;
+  if(!t||sm===null||em===null){$("err").textContent="عنوان، ساعت شروع و پایان را وارد کن.";return}
+  if(em===0&&sm>0)em=1440;
   if(em<=sm){$("err").textContent="ساعت پایان باید بعد از شروع باشد (برای عبور از نیمه‌شب، آن را در دو روز جدا ثبت کن).";return}
   $("err").textContent="";
   var item={id:Date.now()+"",date:d,t:t,c:+$("cat").value,s:sm,e:em};
   (data[d]=data[d]||[]).push(item);pend.add.push(item);
   sv(KEY,data);sv(PK,pend);sync();
-  $("title").value="";$("start").value=e;$("end").value="";
+  $("title").value="";setT("s",em);setT("e",null);
   render();
 };
-$("nowS").onclick=function(){$("start").value=nowStr()};
-$("nowE").onclick=function(){$("end").value=nowStr()};
+$("nowS").onclick=function(){setT("s",nowMin())};
+$("nowE").onclick=function(){setT("e",nowMin())};
 $("date").onchange=render;
 $("list").onclick=function(ev){
   var id=ev.target.getAttribute("data-id");if(!id)return;
@@ -210,6 +215,7 @@ $("list").onclick=function(ev){
   if(wasPending)pend.add=pend.add.filter(function(x){return x.id!==id});else pend.del.push(id);
   sv(KEY,data);sv(PK,pend);render();sync();
 };
+fillT();setT("s",null);setT("e",null);
 render();
 $("cfgUrl").value=cfg.url;$("cfgKey").value=cfg.key;
 if(!cfg.url)$("cfgBox").open=true;
