@@ -29,6 +29,7 @@ button{cursor:pointer}
 .stat span{font-size:.78rem;color:var(--mut)}
 .bar{direction:ltr;position:relative;height:36px;border-radius:8px;background:var(--idle);overflow:hidden;margin-top:12px}
 .seg{position:absolute;top:0;bottom:0;opacity:.95;border-inline:1px solid var(--card)}
+.tl{margin-top:14px;display:flex;flex-direction:column;gap:4px}.tb,.tg{border-radius:8px;padding:6px 10px;display:flex;flex-direction:column;justify-content:center}.tg{border:1px dashed var(--bd);color:var(--mut);font-size:.82rem}.tb small{color:var(--mut)}
 .ticks{direction:ltr;display:flex;justify-content:space-between;font-size:.72rem;color:var(--mut);margin-top:4px}
 .item{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--bd)}
 .dot{width:12px;height:12px;border-radius:50%;flex:none}
@@ -74,9 +75,7 @@ button{cursor:pointer}
       <div class="stat"><b id="sIdle">۲۴ ساعت</b><span>زمان بیکاری / ثبت‌نشده</span></div>
       <div class="stat"><b id="sPct">۰٪</b><span>بهره‌وری</span></div>
     </div>
-    <div class="bar" id="bar"></div>
-    <div class="ticks"><span>۰۰</span><span>۰۶</span><span>۱۲</span><span>۱۸</span><span>۲۴</span></div>
-    <p style="font-size:.78rem;color:var(--mut);margin:8px 0 0">قسمت خاکستری نوار یعنی زمانی که چیزی ثبت نکرده‌ای (بیکاری).</p>
+    <div class="tl" id="tl"></div>
   </div>
 
   <div class="card">
@@ -176,10 +175,18 @@ function render(){
   $("sIdle").textContent=dur(idle);
   var sl=uni(items.filter(function(x){return x.c===3})),aw=1440-sl,al=uni(items.filter(function(x){return x.c!==3}));
   $("sPct").textContent=fa(aw>0?Math.round(al/aw*100):0)+"٪";
-  // bar
-  $("bar").innerHTML=items.map(function(x){
-    return '<div class="seg" title="'+esc(x.t)+'" style="left:'+(x.s/14.4)+'%;width:'+((x.e-x.s)/14.4)+'%;background:'+CATS[x.c][1]+'"></div>';
-  }).join("");
+  // timeline
+  var tl="",cur=0;
+  function hgt(d){return Math.max(36,Math.min(140,Math.round(d*0.55)))}
+  function gap(a,b){return '<div class="tg" style="min-height:'+hgt(b-a)+'px">بیکاری · '+dur(b-a)+'<small>'+hm(a)+' تا '+hm(b)+'</small></div>'}
+  items.forEach(function(x){
+    if(x.s>cur)tl+=gap(cur,x.s);
+    var col=CATS[x.c][1];
+    tl+='<div class="tb" style="min-height:'+hgt(x.e-x.s)+'px;border-inline-start:5px solid '+col+';background:'+col+'22"><b>'+esc(x.t)+'</b><small>'+CATS[x.c][0]+' · '+hm(x.s)+' تا '+hm(x.e)+' · '+dur(x.e-x.s)+'</small></div>';
+    cur=Math.max(cur,x.e);
+  });
+  if(cur<1440)tl+=gap(cur,1440);
+  $("tl").innerHTML=tl;
   // categories
   var sums={};items.forEach(function(x){sums[x.c]=(sums[x.c]||0)+(x.e-x.s)});
   var keys=Object.keys(sums);
