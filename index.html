@@ -112,7 +112,8 @@ function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var data=ld(KEY,{}),cfg=ld(CK,{url:"",key:""}),pend=ld(PK,{add:[],del:[]});
 var busy=false,again=false;
 function st(t){document.getElementById("syncSt").textContent=t}
-function group(items){var o={};items.forEach(function(x){(o[x.date]=o[x.date]||[]).push(x)});return o}
+function nd(v){v=String(v);if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v;var d=new Date(v);if(isNaN(d))return v;return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function group(items){var o={};items.forEach(function(x){x.date=nd(x.date);(o[x.date]=o[x.date]||[]).push(x)});return o}
 function sync(){
   if(!cfg.url){st("همگام‌سازی خاموش است؛ داده‌ها فقط در همین دستگاه ذخیره می‌شوند.");return}
   if(busy){again=true;return}
