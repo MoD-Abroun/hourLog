@@ -66,6 +66,7 @@ button{cursor:pointer}
         <button class="pri f" id="pStart" type="button">شروع ۲۵ دقیقه تمرکز</button>
         <button class="f" id="pBreak" type="button">استراحت ۵ دقیقه</button>
       </div>
+      <button class="sm" id="pTest" type="button" style="margin-top:8px">🔔 تست صدای آلارم</button>
     </div>
     <div id="pRun" style="display:none;margin-top:8px;text-align:center">
       <div id="pWhat" style="color:var(--mut)"></div>
@@ -266,13 +267,13 @@ function pad2(n){return String(n).padStart(2,"0")}
 function dkey(d){return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())}
 function addItem(d,t,c,s,e){var it={id:Date.now()+"",date:d,t:t,c:c,s:s,e:e};(data[d]=data[d]||[]).push(it);pend.add.push(it);sv(KEY,data);sv(PK,pend);render();sync()}
 var alarmT=null;
-function beepOnce(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();AC.resume();var t=AC.currentTime;for(var i=0;i<3;i++){var o=AC.createOscillator(),g=AC.createGain();o.type="square";o.frequency.value=880;g.gain.value=.3;o.connect(g);g.connect(AC.destination);o.start(t+i*.3);o.stop(t+i*.3+.18)}}catch(e){}}
+function beepOnce(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();AC.resume();var t=AC.currentTime;[523.25,659.25,783.99].forEach(function(f,i){var st=t+i*.35;[1,2].forEach(function(m,k){var o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=f*m;g.gain.setValueAtTime(.0001,st);g.gain.exponentialRampToValueAtTime(k?.04:.16,st+.03);g.gain.exponentialRampToValueAtTime(.0001,st+1.3);o.connect(g);g.connect(AC.destination);o.start(st);o.stop(st+1.35)})})}catch(e){}}
 function alarmOff(){clearInterval(alarmT);alarmT=null;$("alarm").style.display="none"}
 function alarmOn(txt){
   alarmOff();$("alarmTxt").textContent="⏰ "+txt;$("alarm").style.display="";
   var n=0;
-  function ring(){beepOnce();try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}if(++n>=30)alarmOff()}
-  ring();alarmT=setInterval(ring,1500);
+  function ring(){beepOnce();try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}if(++n>=15)alarmOff()}
+  ring();alarmT=setInterval(ring,3000);
 }
 function pomoStart(kind){
   var t=$("pTitle").value.trim();
@@ -319,6 +320,7 @@ function pomoUI(){
 }
 [0,8,1,2,4,5,6,7].forEach(function(i){var o=document.createElement("option");o.value=i;o.textContent=CATS[i][0];$("pCat").appendChild(o)});$("pCat").value="1";
 $("alarmOff").onclick=alarmOff;
+$("pTest").onclick=function(){alarmOn("تست آلارم")};
 $("pStart").onclick=function(){pomoStart("w")};
 $("pBreak").onclick=function(){pomoStart("b")};
 $("pStop").onclick=function(){pomoEnd(true,false)};
