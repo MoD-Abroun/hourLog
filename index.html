@@ -29,6 +29,7 @@ button{cursor:pointer}
 .stat span{font-size:.78rem;color:var(--mut)}
 .bar{direction:ltr;position:relative;height:36px;border-radius:8px;background:var(--idle);overflow:hidden;margin-top:12px}
 .seg{position:absolute;top:0;bottom:0;opacity:.95;border-inline:1px solid var(--card)}
+.clk{font-size:2.8rem;font-weight:800;text-align:center;direction:ltr;margin:6px 0}
 .tl{margin-top:14px;display:flex;flex-direction:column;gap:4px}.tb,.tg{border-radius:8px;padding:6px 10px;display:flex;flex-direction:column;justify-content:center}.tg{border:1px dashed var(--bd);color:var(--mut);font-size:.82rem}.tb small{color:var(--mut)}
 .ticks{direction:ltr;display:flex;justify-content:space-between;font-size:.72rem;color:var(--mut);margin-top:4px}
 .item{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--bd)}
@@ -52,6 +53,27 @@ button{cursor:pointer}
       <div class="f"><label>تاریخ</label><input type="date" id="date"></div>
       <div id="fa" style="color:var(--mut);font-size:.9rem;padding-bottom:8px"></div>
     </div>
+  </div>
+
+  <div class="card" id="pomo">
+    <b>🍅 تایمر پومودورو</b>
+    <div id="pIdle" style="margin-top:8px">
+      <label>روی چه چیزی مطالعه می‌کنی؟</label>
+      <input type="text" id="pTitle" placeholder="مثلاً: ساختمان داده">
+      <div class="row" style="margin-top:10px">
+        <button class="pri f" id="pStart" type="button">شروع ۲۵ دقیقه مطالعه</button>
+        <button class="f" id="pBreak" type="button">استراحت ۵ دقیقه</button>
+      </div>
+    </div>
+    <div id="pRun" style="display:none;margin-top:8px;text-align:center">
+      <div id="pWhat" style="color:var(--mut)"></div>
+      <div class="clk" id="pClock">۲۵:۰۰</div>
+      <div class="row" style="justify-content:center">
+        <button class="pri" id="pStop" type="button">توقف و ثبت</button>
+        <button id="pCancel" type="button">لغو (بدون ثبت)</button>
+      </div>
+    </div>
+    <div id="pMsg" style="font-size:.85rem;color:var(--mut);margin-top:8px;min-height:1.2em"></div>
   </div>
 
   <div class="card">
@@ -105,7 +127,7 @@ button{cursor:pointer}
 </div>
 
 <script>
-var CATS=[["کار / پروژه","#4f46e5"],["درس و مطالعه","#0ea5e9"],["ورزش","#16a34a"],["خواب","#7c3aed"],["غذا و استراحت","#f59e0b"],["رفت‌وآمد","#64748b"],["سرگرمی","#ec4899"],["سایر","#14b8a6"],["کلاس","#ef4444"]];
+var CATS=[["کار / پروژه","#4f46e5"],["درس و مطالعه","#0ea5e9"],["ورزش","#16a34a"],["خواب","#7c3aed"],["غذا","#f59e0b"],["رفت‌وآمد","#64748b"],["سرگرمی","#ec4899"],["سایر","#14b8a6"],["کلاس","#ef4444"]];
 var KEY="hourlog:v1",CK="hourlog:cfg",PK="hourlog:pend";
 function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -145,7 +167,7 @@ var $=function(i){return document.getElementById(i)};
 var nf=new Intl.NumberFormat("fa-IR");
 function fa(n){return nf.format(n)}
 function dur(m){var h=Math.floor(m/60),r=m%60;if(!h)return fa(r)+" دقیقه";if(!r)return fa(h)+" ساعت";return fa(h)+" ساعت و "+fa(r)+" دقیقه"}
-function hm(m){var h=Math.floor(m/60)%24,r=m%60;return '<bdi dir="ltr">'+fa(String(h%12||12))+":"+fa(String(r).padStart(2,"0"))+" "+(h>=12?"PM":"AM")+'</bdi>'}
+function hm(m){var h=Math.floor(m/60)%24,r=m%60;return '<bdi dir="ltr">'+fa(String(h%12||12))+":"+fp(r)+" "+(h>=12?"PM":"AM")+'</bdi>'}
 function fillT(){["s","e"].forEach(function(k){var h='<option value="">ساعت</option>',m="";for(var i=1;i<=12;i++)h+='<option value="'+i+'">'+i+'</option>';for(var j=0;j<60;j+=5)m+='<option value="'+j+'">'+String(j).padStart(2,"0")+'</option>';$(k+"H").innerHTML=h;$(k+"M").innerHTML=m})}
 function getT(k){var h=$(k+"H").value;if(h==="")return null;return (+h%12+($(k+"P").value==="PM"?12:0))*60+ +$(k+"M").value}
 function setT(k,m){if(m==null){$(k+"H").value="";$(k+"M").value="0";$(k+"P").value="AM";return}m=Math.round(m/5)*5;m%=1440;var h=Math.floor(m/60);$(k+"P").value=h>=12?"PM":"AM";$(k+"H").value=String(h%12||12);$(k+"M").value=String(m%60)}
@@ -231,6 +253,62 @@ if(!cfg.url)$("cfgBox").open=true;
 $("cfgSave").onclick=function(){cfg={url:$("cfgUrl").value.trim(),key:$("cfgKey").value.trim()};sv(CK,cfg);sync()};
 $("cfgSync").onclick=sync;
 document.addEventListener("visibilitychange",function(){if(!document.hidden)sync()});
+
+var TK="hourlog:timer",POMO=25,BRK=5,tm=ld(TK,null),tick=null,wl=null,AC=null,pomoMsg="";
+function fp(n){return String(n).padStart(2,"0").replace(/\d/g,function(d){return "۰۱۲۳۴۵۶۷۸۹"[d]})}
+function pad2(n){return String(n).padStart(2,"0")}
+function dkey(d){return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())}
+function addItem(d,t,c,s,e){var it={id:Date.now()+"",date:d,t:t,c:c,s:s,e:e};(data[d]=data[d]||[]).push(it);pend.add.push(it);sv(KEY,data);sv(PK,pend);render();sync()}
+function beep(){try{if(!AC)return;AC.resume();var o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=880;g.gain.value=.25;o.start();setTimeout(function(){o.stop()},800)}catch(e){}}
+function pomoStart(kind){
+  var t=$("pTitle").value.trim();
+  if(kind!=="b"&&!t){pomoMsg="اول عنوان را بنویس، بعد شروع کن.";pomoUI();$("pTitle").focus();return}
+  tm=kind==="b"?{k:"b",t:"استراحت",c:4,st:Date.now(),du:BRK*60000}:{k:"w",t:t,c:1,st:Date.now(),du:POMO*60000};
+  sv(TK,tm);pomoMsg="";
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
+  try{if(window.Notification&&Notification.permission==="default")Notification.requestPermission()}catch(e){}
+  try{navigator.wakeLock.request("screen").then(function(l){wl=l}).catch(function(){})}catch(e){}
+  pomoUI();
+}
+function pomoEnd(save,auto){
+  if(!tm)return;
+  var x=tm;tm=null;sv(TK,null);
+  try{if(wl)wl.release();wl=null}catch(e){}
+  var mins=Math.round(Math.min(Date.now()-x.st,x.du)/60000);
+  if(save&&mins>=1&&x.k==="w"){
+    var sd=new Date(x.st),s0=sd.getHours()*60+sd.getMinutes();
+    addItem(dkey(sd),x.t,x.c,s0,Math.min(s0+mins,1440));
+  }
+  if(auto){
+    beep();
+    try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
+    try{if(window.Notification&&Notification.permission==="granted")new Notification(x.k==="w"?"مطالعه تمام شد ✓":"استراحت تمام شد")}catch(e){}
+    pomoMsg=x.k==="w"?"✓ مطالعه ثبت شد. وقت استراحت است!":"استراحت تمام شد.";
+  }else pomoMsg=x.k==="b"?"استراحت متوقف شد.":(save&&mins>=1)?"ثبت شد ("+dur(mins)+").":"لغو شد.";
+  pomoUI();
+}
+function pomoTick(){
+  if(!tm)return;
+  var left=tm.st+tm.du-Date.now();
+  if(left<=0){pomoEnd(true,true);return}
+  var txt=fp(Math.floor(left/60000))+":"+fp(Math.floor(left%60000/1000));
+  $("pClock").textContent=txt;document.title=txt+" ⏱️";
+}
+function pomoUI(){
+  var run=!!tm;
+  $("pIdle").style.display=run?"none":"";
+  $("pRun").style.display=run?"":"none";
+  $("pMsg").textContent=pomoMsg;
+  clearInterval(tick);
+  if(run){$("pStop").textContent=tm.k==="w"?"توقف و ثبت":"پایان استراحت";$("pWhat").textContent=tm.k==="w"?tm.t:"استراحت";pomoTick();tick=setInterval(pomoTick,500)}
+  else document.title="گزارش ساعت روزانه";
+}
+$("pStart").onclick=function(){pomoStart("w")};
+$("pBreak").onclick=function(){pomoStart("b")};
+$("pStop").onclick=function(){pomoEnd(true,false)};
+$("pCancel").onclick=function(){pomoEnd(false,false)};
+document.addEventListener("visibilitychange",function(){if(!document.hidden)pomoTick()});
+pomoUI();
 sync();
 </script>
 </body>
