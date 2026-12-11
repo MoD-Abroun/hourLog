@@ -58,10 +58,12 @@ button{cursor:pointer}
   <div class="card" id="pomo">
     <b>🍅 تایمر پومودورو</b>
     <div id="pIdle" style="margin-top:8px">
-      <label>روی چه چیزی مطالعه می‌کنی؟</label>
-      <input type="text" id="pTitle" placeholder="مثلاً: ساختمان داده">
+      <label>دسته</label>
+      <select id="pCat" style="width:100%"></select>
+      <label style="margin-top:8px">روی چه کاری تمرکز می‌کنی؟</label>
+      <input type="text" id="pTitle" placeholder="مثلاً: نوشتن گزارش پروژه">
       <div class="row" style="margin-top:10px">
-        <button class="pri f" id="pStart" type="button">شروع ۲۵ دقیقه مطالعه</button>
+        <button class="pri f" id="pStart" type="button">شروع ۲۵ دقیقه تمرکز</button>
         <button class="f" id="pBreak" type="button">استراحت ۵ دقیقه</button>
       </div>
     </div>
@@ -77,10 +79,10 @@ button{cursor:pointer}
   </div>
 
   <div class="card">
-    <div class="row">
-      <div class="f" style="flex:3;min-width:180px"><label>چه کاری کردی؟</label><input type="text" id="title" placeholder="مثلاً: مطالعه ساختمان داده"></div>
-      <div class="f"><label>دسته</label><select id="cat" style="width:100%"></select></div>
-    </div>
+    <label>دسته</label>
+    <select id="cat" style="width:100%"></select>
+    <label style="margin-top:8px">چه کاری کردی؟</label>
+    <input type="text" id="title" placeholder="مثلاً: مرور فصل ۳ کتاب">
     <div style="margin-top:10px">
       <label>از ساعت</label>
       <div class="tp"><select id="sH"></select><select id="sM"></select><select id="sP"><option>AM</option><option>PM</option></select><button class="sm" id="nowS" type="button">الان</button></div>
@@ -127,7 +129,7 @@ button{cursor:pointer}
 </div>
 
 <script>
-var CATS=[["کار / پروژه","#4f46e5"],["درس و مطالعه","#0ea5e9"],["ورزش","#16a34a"],["خواب","#7c3aed"],["غذا","#f59e0b"],["رفت‌وآمد","#64748b"],["سرگرمی","#ec4899"],["سایر","#14b8a6"],["کلاس","#ef4444"]];
+var CATS=[["کار / پروژه","#4f46e5"],["مطالعه","#0ea5e9"],["ورزش","#16a34a"],["خواب","#7c3aed"],["غذا","#f59e0b"],["رفت‌وآمد","#64748b"],["سرگرمی","#ec4899"],["سایر","#14b8a6"],["کلاس","#ef4444"]];
 var KEY="hourlog:v1",CK="hourlog:cfg",PK="hourlog:pend";
 function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -263,7 +265,7 @@ function beep(){try{if(!AC)return;AC.resume();var o=AC.createOscillator(),g=AC.c
 function pomoStart(kind){
   var t=$("pTitle").value.trim();
   if(kind!=="b"&&!t){pomoMsg="اول عنوان را بنویس، بعد شروع کن.";pomoUI();$("pTitle").focus();return}
-  tm=kind==="b"?{k:"b",t:"استراحت",c:4,st:Date.now(),du:BRK*60000}:{k:"w",t:t,c:1,st:Date.now(),du:POMO*60000};
+  tm=kind==="b"?{k:"b",t:"استراحت",c:4,st:Date.now(),du:BRK*60000}:{k:"w",t:t,c:+$("pCat").value,st:Date.now(),du:POMO*60000};
   sv(TK,tm);pomoMsg="";
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
   try{if(window.Notification&&Notification.permission==="default")Notification.requestPermission()}catch(e){}
@@ -282,8 +284,8 @@ function pomoEnd(save,auto){
   if(auto){
     beep();
     try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
-    try{if(window.Notification&&Notification.permission==="granted")new Notification(x.k==="w"?"مطالعه تمام شد ✓":"استراحت تمام شد")}catch(e){}
-    pomoMsg=x.k==="w"?"✓ مطالعه ثبت شد. وقت استراحت است!":"استراحت تمام شد.";
+    try{if(window.Notification&&Notification.permission==="granted")new Notification(x.k==="w"?"تمرکز تمام شد ✓":"استراحت تمام شد")}catch(e){}
+    pomoMsg=x.k==="w"?"✓ ثبت شد. وقت استراحت است!":"استراحت تمام شد.";
   }else pomoMsg=x.k==="b"?"استراحت متوقف شد.":(save&&mins>=1)?"ثبت شد ("+dur(mins)+").":"لغو شد.";
   pomoUI();
 }
@@ -303,6 +305,7 @@ function pomoUI(){
   if(run){$("pStop").textContent=tm.k==="w"?"توقف و ثبت":"پایان استراحت";$("pWhat").textContent=tm.k==="w"?tm.t:"استراحت";pomoTick();tick=setInterval(pomoTick,500)}
   else document.title="گزارش ساعت روزانه";
 }
+[0,8,1,2,4,5,6,7].forEach(function(i){var o=document.createElement("option");o.value=i;o.textContent=CATS[i][0];$("pCat").appendChild(o)});$("pCat").value="1";
 $("pStart").onclick=function(){pomoStart("w")};
 $("pBreak").onclick=function(){pomoStart("b")};
 $("pStop").onclick=function(){pomoEnd(true,false)};
