@@ -128,6 +128,10 @@ button{cursor:pointer}
   </details>
 </div>
 
+<div id="alarm" style="display:none;position:fixed;top:0;left:0;right:0;z-index:50;background:var(--ac);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.3)">
+  <b id="alarmTxt" style="font-size:1.15rem"></b><br>
+  <button id="alarmOff" type="button" style="margin-top:8px;background:#fff;color:#111;border-color:#fff;font-weight:600">خاموش کردن آلارم</button>
+</div>
 <script>
 var CATS=[["کار / پروژه","#4f46e5"],["مطالعه","#0ea5e9"],["ورزش","#16a34a"],["خواب","#7c3aed"],["غذا","#f59e0b"],["رفت‌وآمد","#64748b"],["سرگرمی","#ec4899"],["سایر","#14b8a6"],["کلاس","#ef4444"]];
 var KEY="hourlog:v1",CK="hourlog:cfg",PK="hourlog:pend";
@@ -261,10 +265,19 @@ function fp(n){return String(n).padStart(2,"0").replace(/\d/g,function(d){return
 function pad2(n){return String(n).padStart(2,"0")}
 function dkey(d){return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())}
 function addItem(d,t,c,s,e){var it={id:Date.now()+"",date:d,t:t,c:c,s:s,e:e};(data[d]=data[d]||[]).push(it);pend.add.push(it);sv(KEY,data);sv(PK,pend);render();sync()}
-function beep(){try{if(!AC)return;AC.resume();var o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=880;g.gain.value=.25;o.start();setTimeout(function(){o.stop()},800)}catch(e){}}
+var alarmT=null;
+function beepOnce(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();AC.resume();var t=AC.currentTime;for(var i=0;i<3;i++){var o=AC.createOscillator(),g=AC.createGain();o.type="square";o.frequency.value=880;g.gain.value=.3;o.connect(g);g.connect(AC.destination);o.start(t+i*.3);o.stop(t+i*.3+.18)}}catch(e){}}
+function alarmOff(){clearInterval(alarmT);alarmT=null;$("alarm").style.display="none"}
+function alarmOn(txt){
+  alarmOff();$("alarmTxt").textContent="⏰ "+txt;$("alarm").style.display="";
+  var n=0;
+  function ring(){beepOnce();try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}if(++n>=30)alarmOff()}
+  ring();alarmT=setInterval(ring,1500);
+}
 function pomoStart(kind){
   var t=$("pTitle").value.trim();
   if(kind!=="b"&&!t){pomoMsg="اول عنوان را بنویس، بعد شروع کن.";pomoUI();$("pTitle").focus();return}
+  alarmOff();
   tm=kind==="b"?{k:"b",t:"استراحت",c:4,st:Date.now(),du:BRK*60000}:{k:"w",t:t,c:+$("pCat").value,st:Date.now(),du:POMO*60000};
   sv(TK,tm);pomoMsg="";
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
@@ -282,8 +295,7 @@ function pomoEnd(save,auto){
     addItem(dkey(sd),x.t,x.c,s0,Math.min(s0+mins,1440));
   }
   if(auto){
-    beep();
-    try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
+    alarmOn(x.k==="w"?"تمرکز تمام شد":"استراحت تمام شد");
     try{if(window.Notification&&Notification.permission==="granted")new Notification(x.k==="w"?"تمرکز تمام شد ✓":"استراحت تمام شد")}catch(e){}
     pomoMsg=x.k==="w"?"✓ ثبت شد. وقت استراحت است!":"استراحت تمام شد.";
   }else pomoMsg=x.k==="b"?"استراحت متوقف شد.":(save&&mins>=1)?"ثبت شد ("+dur(mins)+").":"لغو شد.";
@@ -306,6 +318,7 @@ function pomoUI(){
   else document.title="گزارش ساعت روزانه";
 }
 [0,8,1,2,4,5,6,7].forEach(function(i){var o=document.createElement("option");o.value=i;o.textContent=CATS[i][0];$("pCat").appendChild(o)});$("pCat").value="1";
+$("alarmOff").onclick=alarmOff;
 $("pStart").onclick=function(){pomoStart("w")};
 $("pBreak").onclick=function(){pomoStart("b")};
 $("pStop").onclick=function(){pomoEnd(true,false)};
