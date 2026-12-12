@@ -33,8 +33,8 @@ button{cursor:pointer}
 .hg{direction:ltr;display:flex;flex-direction:column;gap:3px;margin-top:14px}
 .hc{display:flex;align-items:center;gap:8px;cursor:pointer}
 .hn{width:50px;flex:none;text-align:right;font-size:.72rem;color:var(--mut);white-space:nowrap}
-.hb{flex:1;height:20px;border-radius:5px;overflow:hidden;display:flex;flex-direction:row;background:var(--idle)}
-.hb i{display:block;height:100%}
+.hb{flex:1;height:22px;display:flex;flex-direction:row;gap:2px}
+.hb i{flex:1;height:100%;border-radius:3px;display:block}
 .lg{display:inline-flex;align-items:center;gap:4px;margin:8px 0 0 10px;font-size:.78rem}
 .lg i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .ticks{direction:ltr;display:flex;justify-content:space-between;font-size:.72rem;color:var(--mut);margin-top:4px}
@@ -217,10 +217,14 @@ function render(){
   items.forEach(function(x){for(var m=x.s;m<Math.min(x.e,1440);m++)if(cm[m]<0)cm[m]=x.c});
   var g="",used={};
   for(var h=0;h<24;h++){
-    var segs=[],cu=cm[h*60],run=0;
-    for(var k=0;k<60;k++){var v=cm[h*60+k];if(v===cu)run++;else{segs.push([cu,run]);cu=v;run=1}}
-    segs.push([cu,run]);
-    g+='<div class="hc" data-h="'+h+'"><span class="hn">'+fa(h%12||12)+" "+(h>=12?"PM":"AM")+'</span><div class="hb">'+segs.map(function(sg){used[sg[0]]=1;return '<i style="width:'+(sg[1]/60*100)+'%;background:'+(sg[0]<0?"var(--idle)":CATS[sg[0]][1])+'"></i>'}).join("")+'</div></div>';
+    var cells="";
+    for(var j=0;j<12;j++){
+      var cnt={},best=-1,bc=0;
+      for(var k=0;k<5;k++){var v=cm[h*60+j*5+k];cnt[v]=(cnt[v]||0)+1;if(cnt[v]>bc){bc=cnt[v];best=v}}
+      used[best]=1;
+      cells+='<i style="background:'+(best<0?"var(--idle)":CATS[best][1])+'"></i>';
+    }
+    g+='<div class="hc" data-h="'+h+'"><span class="hn">'+fa(h%12||12)+" "+(h>=12?"PM":"AM")+'</span><div class="hb">'+cells+'</div></div>';
   }
   $("hg").innerHTML=g;
   $("hgLeg").innerHTML=Object.keys(used).map(function(c){c=+c;return '<span class="lg"><i style="background:'+(c<0?"var(--idle)":CATS[c][1])+'"></i>'+(c<0?"بیکاری":CATS[c][0])+'</span>'}).join("");
