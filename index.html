@@ -151,11 +151,11 @@ var NAMES={fa:["کار / پروژه","مطالعه","ورزش","خواب","غذ�
 var I18N={
 fa:{title:"گزارش ساعت روزانه",today:"امروز",prevDay:"روز قبل",nextDay:"روز بعد",pomoTitle:"🍅 تایمر پومودورو",catL:"دسته",focusL:"روی چه کاری تمرکز می‌کنی؟",phFocus:"مثلاً: نوشتن گزارش پروژه",pStart:"شروع ۲۵ دقیقه تمرکز",pBreak:"استراحت ۵ دقیقه",pTest:"🔔 تست صدای آلارم",pCancel:"لغو (بدون ثبت)",doL:"چه کاری کردی؟",phDo:"مثلاً: مرور فصل ۳ کتاب",fromL:"از ساعت",toL:"تا ساعت",now:"الان",add:"ثبت",addOv:"ثبت با هم‌پوشانی",hrPh:"ساعت",stDone:"زمان ثبت‌شده",stIdle:"زمان بیکاری / ثبت‌نشده",stProd:"بهره‌وری",hgHint:"روی هر ردیف بزن تا جزئیات آن ساعت را ببینی.",catSum:"خلاصه بر اساس دسته",listT:"کارهای امروز",cfgSum:"⚙️ تنظیمات همگام‌سازی (Google Sheets)",cfgUrlL:"آدرس Web app (از Apps Script)",cfgKeyL:"کلید (همان KEY داخل کد اسکریپت)",cfgSave:"ذخیره و همگام‌سازی",cfgSync:"همگام‌سازی دستی",cfgNote:"این تنظیمات را روی هر دستگاه یک بار وارد کن. اگر خالی بماند، داده‌ها فقط در همین دستگاه ذخیره می‌شوند.",alarmOff:"خاموش کردن آلارم",idle:"بیکاری",del:"حذف",empty:"هنوز چیزی ثبت نشده.",to:"تا",sep:"، ",pct:"٪",
 syncOff:"همگام‌سازی خاموش است؛ داده‌ها فقط در همین دستگاه ذخیره می‌شوند.",syncing:"در حال همگام‌سازی…",synced:function(a){return "همگام شد ✓ "+new Date(a).toLocaleTimeString("fa-IR")},syncFail:"اتصال به سرور نشد (شاید VPN لازم باشد). داده‌ها در این دستگاه ذخیره‌اند و بعداً ارسال می‌شوند.",
-errFill:"عنوان، ساعت شروع و پایان را وارد کن.",errEnd:"ساعت پایان باید بعد از شروع باشد (برای عبور از نیمه‌شب، آن را در دو روز جدا ثبت کن).",ovMsg:function(n){return "⚠️ این بازه با «"+n.join("»، «")+"» هم‌پوشانی دارد. اگر درست است دوباره «ثبت با هم‌پوشانی» را بزن، وگرنه ساعت را اصلاح کن."},
+errFill:"عنوان، ساعت شروع و پایان را وارد کن.",errEnd:"ساعت پایان نمی‌تواند با ساعت شروع یکی باشد.",splitMsg:"✓ چون از نیمه‌شب رد می‌شد، در دو روز جدا ثبت شد.",ovMsg:function(n){return "⚠️ این بازه با «"+n.join("»، «")+"» هم‌پوشانی دارد. اگر درست است دوباره «ثبت با هم‌پوشانی» را بزن، وگرنه ساعت را اصلاح کن."},
 needTitle:"اول عنوان را بنویس، بعد شروع کن.",doneW:"✓ ثبت شد. وقت استراحت است!",doneB:"استراحت تمام شد.",stoppedB:"استراحت متوقف شد.",logged:function(m){return "ثبت شد ("+dur(m)+")."},tooShort:"کمتر از ۵ دقیقه بود و ثبت نشد.",canceled:"لغو شد.",focusDone:"تمرکز تمام شد",breakDone:"استراحت تمام شد",testAlarm:"تست آلارم",notifW:"تمرکز تمام شد ✓",notifB:"استراحت تمام شد","break":"استراحت",stopLog:"توقف و ثبت",endBreak:"پایان استراحت"},
 en:{title:"Daily Hour Log",today:"Today",prevDay:"Previous day",nextDay:"Next day",pomoTitle:"🍅 Pomodoro timer",catL:"Category",focusL:"What are you focusing on?",phFocus:"e.g. Writing the project report",pStart:"Start 25-min focus",pBreak:"5-min break",pTest:"🔔 Test alarm sound",pCancel:"Cancel (don’t log)",doL:"What did you do?",phDo:"e.g. Reviewing chapter 3",fromL:"From",toL:"To",now:"Now",add:"Log",addOv:"Log anyway (overlap)",hrPh:"Hr",stDone:"Logged time",stIdle:"Idle / unlogged",stProd:"Productivity",hgHint:"Tap a row to see that hour’s details.",catSum:"Summary by category",listT:"Entries for this day",cfgSum:"⚙️ Sync settings (Google Sheets)",cfgUrlL:"Web app URL (from Apps Script)",cfgKeyL:"Key (the KEY from the script code)",cfgSave:"Save & sync",cfgSync:"Sync now",cfgNote:"Enter these once on each device. If left empty, data is stored only on this device.",alarmOff:"Turn off alarm",idle:"Idle",del:"Delete",empty:"Nothing logged yet.",to:"to",sep:", ",pct:"%",
 syncOff:"Sync is off; data is stored only on this device.",syncing:"Syncing…",synced:function(a){return "Synced ✓ "+new Date(a).toLocaleTimeString("en-US")},syncFail:"Couldn’t reach the server (a VPN may be needed). Data is saved on this device and will be sent later.",
-errFill:"Enter a title, a start time and an end time.",errEnd:"The end time must be after the start time (to cross midnight, log it on two separate days).",ovMsg:function(n){return "⚠️ This range overlaps with “"+n.join("”, “")+"”. If that’s right, tap “Log anyway (overlap)” again; otherwise adjust the time."},
+errFill:"Enter a title, a start time and an end time.",errEnd:"The end time can’t be the same as the start time.",splitMsg:"✓ It crosses midnight, so it was logged as two entries on two days.",ovMsg:function(n){return "⚠️ This range overlaps with “"+n.join("”, “")+"”. If that’s right, tap “Log anyway (overlap)” again; otherwise adjust the time."},
 needTitle:"Write a title first, then start.",doneW:"✓ Logged. Time for a break!",doneB:"Break is over.",stoppedB:"Break stopped.",logged:function(m){return "Logged ("+dur(m)+")."},tooShort:"Under 5 minutes, so it wasn’t logged.",canceled:"Canceled.",focusDone:"Focus session finished",breakDone:"Break finished",testAlarm:"Alarm test",notifW:"Focus session finished ✓",notifB:"Break finished","break":"Break",stopLog:"Stop & log",endBreak:"End break"}
 };
 I18N.fa.toDark="تم تاریک";I18N.fa.toLight="تم روشن";I18N.en.toDark="Dark theme";I18N.en.toLight="Light theme";
@@ -271,11 +271,15 @@ $("dPrev").onclick=function(){shiftDay(-1)};
 $("dNext").onclick=function(){shiftDay(1)};
 $("dToday").onclick=function(){$("date").value=today();ovReset();render()};
 $("add").onclick=function(){
+  $("err").style.color="";
   var t=$("title").value.trim(),sm=getT("s"),em=getT("e"),d=$("date").value;
   if(!t||sm===null||em===null){$("err").textContent=T("errFill");return}
   if(em===0&&sm>0)em=1440;
-  if(em<=sm){$("err").textContent=T("errEnd");return}
-  var ov=(data[d]||[]).filter(function(x){return x.s<em&&x.e>sm});
+  if(em===sm){$("err").textContent=T("errEnd");return}
+  var parts;
+  if(em>sm)parts=[{d:d,s:sm,e:em}];
+  else{var nd=new Date(d+"T12:00:00");nd.setDate(nd.getDate()+1);parts=[{d:d,s:sm,e:1440},{d:dkey(nd),s:0,e:em}]}
+  var ov=[];parts.forEach(function(q){(data[q.d]||[]).forEach(function(x){if(x.s<q.e&&x.e>q.s)ov.push(x)})});
   var sig=[d,sm,em,t,$("cat").value].join("|");
   if(ov.length&&ovKey!==sig){
     ovKey=sig;$("add").textContent=T("addOv");
@@ -284,11 +288,15 @@ $("add").onclick=function(){
   }
   ovReset();
   $("err").textContent="";
-  var item={id:Date.now()+"",date:d,t:t,c:+$("cat").value,s:sm,e:em};
-  (data[d]=data[d]||[]).push(item);pend.add.push(item);
+  var base=Date.now();
+  parts.forEach(function(q,i){
+    var item={id:(base+i)+"",date:q.d,t:t,c:+$("cat").value,s:q.s,e:q.e};
+    (data[q.d]=data[q.d]||[]).push(item);pend.add.push(item);
+  });
   sv(KEY,data);sv(PK,pend);sync();
   $("title").value="";setT("s",em);setT("e",null);
   render();
+  if(parts.length>1){$("err").style.color="var(--ac)";$("err").textContent=T("splitMsg")}
 };
 $("nowS").onclick=function(){setT("s",nowMin())};
 $("nowE").onclick=function(){setT("e",nowMin())};
